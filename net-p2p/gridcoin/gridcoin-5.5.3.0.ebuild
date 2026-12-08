@@ -33,7 +33,6 @@ RESTRICT="!test? ( test )"
 BDB_SLOT="5.3"
 COMMON_DEPEND="
 	>=dev-libs/boost-1.66.0:=[zlib(+)]
-	dev-libs/libzip:=
 	dev-libs/openssl:=
 	net-misc/curl[ssl]
 	!gui? (
@@ -41,7 +40,6 @@ COMMON_DEPEND="
 		acct-user/gridcoin[boinc=]
 	)
 	gui? (
-		dev-qt/qt5compat:6[gui]
 		dev-qt/qtbase:6[concurrent,dbus?,gui,network,widgets]
 		dev-qt/qtsvg:6
 		qrcode? ( media-gfx/qrencode:= )
@@ -76,22 +74,13 @@ PATCHES=(
 )
 
 src_configure() {
-	use hardened && append-flags -Wa,--noexecstack
-
-	# copied from https://github.com/gridcoin-community/Gridcoin-Research/blob/6c4598a3ce4aadb13e520298e512cc97709fff51/configure.ac#L651
-	# todo: should this be controlled by USE or just *FLAGS instead?
-	if use hardened; then
-		append-cppflags -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2
-		append-flags -fstack-reuse=none -Wstack-protector -fstack-protector-all -fcf-protection=full -fstack-clash-protection
-		append-ldflags $(test-flags-CCLD --dynamicbase --nxcompat --high-entropy-va -z,relro -z,now)
-	fi
-
 	local mycmakeargs=(
 		-DENABLE_DAEMON="$(usex !gui)"
 		-DENABLE_GUI="$(usex gui)"
 		-DENABLE_TESTS="$(usex test)"
 
 		-DENABLE_PIE="$(usex pie)"
+		-DENABLE_HARDENING="$(usex hardened)"
 		#-DENABLE_DOCS="$(usex )"
 		#-DLUPDATE ? probably not
 		#-DSTATIC_LIBS
@@ -108,6 +97,7 @@ src_configure() {
 		-DDEFAULT_UPNP=$(usex upnp)
 		-DUSE_DBUS="$(usex dbus)"
 		-DUSE_QT6=ON
+		# todo: ENABLE_MULTIPROCESS
 
 		-DSYSTEM_BDB="$(usex system-bdb)"
 		-DBerkeleyDB_INCLUDE_DIR="$(db_includedir ${BDB_SLOT})"

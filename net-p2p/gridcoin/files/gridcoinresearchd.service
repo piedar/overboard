@@ -8,22 +8,42 @@ User=gridcoin
 Group=gridcoin
 
 StateDirectory=gridcoin
-StateDirectoryMode=0710
+StateDirectoryMode=0700
 
 Type=simple
 Restart=on-failure
-TimeoutStartSec=5min
+TimeoutStartSec=30min
 TimeoutStopSec=5min
 ExecStart=/usr/bin/gridcoinresearchd -daemon=0 -daemonwait=0 -printtoconsole=1 \
     -conf=/etc/conf.d/gridcoinresearch -datadir=${STATE_DIRECTORY}
 
 # default hardening as recommended upstream
-MemoryDenyWriteExecute=true
-NoNewPrivileges=true
-PrivateDevices=true
 PrivateTmp=true
-ProtectHome=true
-ProtectSystem=full
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+NoNewPrivileges=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+MemoryDenyWriteExecute=true
+RestrictRealtime=true
+LockPersonality=true
+RestrictNamespaces=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+
+# A denied syscall returns EPERM instead of raising SIGSYS.
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+SystemCallArchitectures=native
+
+# AF_NETLINK is for getaddrinfo() and interface enumeration.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
 
 [Install]
 WantedBy=multi-user.target
